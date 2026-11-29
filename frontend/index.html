@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SentinelFlow | Cyber Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">S</div>
+                <div>
+                    <h2>SENTINEL<span>FLOW</span></h2>
+                    <p>CYBER INTELLIGENCE</p>
+                </div>
+            </div>
+
+            <button class="new-chat" id="new-chat">
+                <span>＋</span> New Investigation
+            </button>
+
+            <div class="sidebar-section">
+                <p class="sidebar-label">COMMAND CENTER</p>
+
+                <button class="sidebar-item active" data-page="overview">
+                    <span>◈</span> Overview
+                </button>
+
+                <button class="sidebar-item" data-page="investigate">
+                    <span>⌕</span> Investigate
+                </button>
+
+                <button class="sidebar-item" data-page="history">
+                    <span>▤</span> Investigations
+                </button>
+
+                <button class="sidebar-item" data-page="analytics">
+                    <span>▥</span> Analytics
+                </button>
+            </div>
+
+            <div class="history-container">
+                <p class="sidebar-label">RECENT INVESTIGATIONS</p>
+
+                <div id="history-list">
+                    <p>No investigations yet.</p>
+                </div>
+            </div>
+
+            <div class="sidebar-section sidebar-settings">
+                <button class="sidebar-item" data-page="settings">
+                    <span>⚙</span> Settings
+                </button>
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    <div>
+                        <strong>SYSTEM ONLINE</strong>
+                        <p>Connection status pending</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-version">
+                    SENTINELFLOW <span>v2.0</span>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+            <header class="topbar">
+
+                <div class="topbar-heading">
+                    <p>SECURITY OPERATIONS / COMMAND CENTER</p>
+                    <h2 id="page-title">Overview</h2>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="agent-status">
+                        <span class="status-dot"></span>
+                        Agent Ready
+                    </div>
+
+                    <div class="topbar-avatar">SF</div>
+
+                </div>
+
+            </header>
+
+
+            <!-- ================================= -->
+            <!-- OVERVIEW PAGE -->
+            <!-- ================================= -->
+
+            <section class="page active" id="overview-page">
+
+                <div class="overview-welcome">
+
+                    <div>
+                        <div class="eyebrow">
+                            <span class="eyebrow-dot"></span>
+                            AUTONOMOUS CYBER INTELLIGENCE
+                        </div>
+
+                        <h1>
+                            Your security.<br>
+                            <span>Under investigation.</span>
+                        </h1>
+
+                        <p>
+                            Monitor investigations, examine suspicious
+                            activity and let SentinelFlow gather intelligence.
+                        </p>
+
+                        <button class="primary-button" data-page="investigate">
+                            Start Investigation →
+                        </button>
+                    </div>
+
+                    <!-- DECORATIVE 3D VISUAL -->
+                    <div class="overview-visual">
+
+                        <div class="globe-scene">
+
+                            <div class="globe-orbit orbit-one"></div>
+                            <div class="globe-orbit orbit-two"></div>
+                            <div class="globe-orbit orbit-three"></div>
+
+                            <div class="globe">
+                                <div class="globe-grid"></div>
+                                <div class="globe-core">SF</div>
+                            </div>
+
+                            <div class="globe-particle particle-one"></div>
+                            <div class="globe-particle particle-two"></div>
+                            <div class="globe-particle particle-three"></div>
+
+                        </div>
+
+                        <div class="visual-caption">
+                            <span class="status-dot"></span>
+                            INTELLIGENCE SYSTEM
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STATISTICS -->
+                <div class="section-heading">
+                    <div>
+                        <p>PERFORMANCE OVERVIEW</p>
+                        <h2>Security Overview</h2>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <span class="stat-icon">◈</span>
+                        <p>Total Investigations</p>
+                        <h3 id="stat-total">—</h3>
+                        <span>Saved investigations</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-icon">⚠</span>
+                        <p>High Risk Findings</p>
+                        <h3 id="stat-high">—</h3>
+                        <span>High and critical risk</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-icon">◎</span>
+                        <p>Average Risk Score</p>
+                        <h3 id="stat-average">—</h3>
+                        <span>Based on available reports</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <span class="stat-icon">⌘</span>
+                        <p>Available Tools</p>
+                        <h3 id="stat-tools">—</h3>
+                        <span>Configured agent tools</span>
+                    </div>
+
+                </div>
+
+
+                <!-- RECENT ACTIVITY -->
+                <div class="dashboard-grid">
+
+                    <div class="dashboard-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <p>ACTIVITY</p>
+                                <h3>Recent Investigations</h3>
+                            </div>
+
+                            <button class="text-button" data-page="history">
+                                View All →
+                            </button>
+                        </div>
+
+                        <div id="overview-recent">
+                            <p class="empty-state">
+                                Your recent investigations will appear here.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="dashboard-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <p>AGENT STATUS</p>
+                                <h3>System Information</h3>
+                            </div>
+                        </div>
+
+                        <div class="system-information">
+
+                            <div>
+                                <span>Backend</span>
+                                <strong id="backend-status">Checking...</strong>
+                            </div>
+
+                            <div>
+                                <span>AI Agent</span>
+                                <strong id="ai-status">Unknown</strong>
+                            </div>
+
+                            <div>
+                                <span>Database</span>
+                                <strong id="database-status">Unknown</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- INVESTIGATION PAGE -->
+            <!-- ================================= -->
+
+            <section class="page" id="investigate-page">
+
+                <div class="investigation-layout">
+
+                    <!-- LEFT: CHAT -->
+                    <div class="investigation-chat">
+
+                        <div class="workspace-heading">
+                            <div>
+                                <p>ANALYSIS WORKSPACE</p>
+                                <h2>Investigation Center</h2>
+                            </div>
+
+                            <span class="workspace-status">
+                                <span class="status-dot"></span>
+                                READY
+                            </span>
+                        </div>
+
+
+                        <!-- WELCOME -->
+                        <div class="chat-welcome">
+
+                            <div class="welcome-heading">
+
+                                <div class="eyebrow">
+                                    <span class="eyebrow-dot"></span>
+                                    AUTONOMOUS CYBERSECURITY AGENT
+                                </div>
+
+                                <h1>
+                                    Intelligence starts<br>
+                                    <span>with investigation.</span>
+                                </h1>
+
+                                <p>
+                                    Analyze suspicious messages, emails and URLs.
+                                    SentinelFlow investigates potential threats,
+                                    gathers evidence and delivers actionable findings.
+                                </p>
+
+                            </div>
+
+                            <div class="capability-grid">
+
+                                <div class="capability-card">
+                                    <div class="capability-icon">⌕</div>
+                                    <div>
+                                        <h3>URL Analysis</h3>
+                                        <p>Inspect suspicious links and domains.</p>
+                                    </div>
+                                </div>
+
+                                <div class="capability-card">
+                                    <div class="capability-icon">✉</div>
+                                    <div>
+                                        <h3>Email Analysis</h3>
+                                        <p>Examine suspicious emails and messages.</p>
+                                    </div>
+                                </div>
+
+                                <div class="capability-card">
+                                    <div class="capability-icon">◈</div>
+                                    <div>
+                                        <h3>Threat Intelligence</h3>
+                                        <p>Check available external threat data.</p>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CHAT MESSAGES -->
+                        <div id="chat-messages">
+
+                            <div class="assistant-message">
+                                <strong>SENTINELFLOW</strong>
+                                <p>
+                                    Hello! I'm ready to investigate suspicious
+                                    messages, emails and links. What would you
+                                    like me to examine?
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <!-- COMPOSER -->
+                        <div class="composer-wrapper">
+
+                            <div class="composer-heading">
+                                <span class="composer-indicator"></span>
+                                NEW INVESTIGATION
+                            </div>
+
+                            <div class="composer">
+
+                                <textarea
+                                    id="investigation-input"
+                                    placeholder="Paste a suspicious URL, email or message here..."
+                                    rows="3"
+                                ></textarea>
+
+                                <div class="composer-footer">
+
+                                    <label class="lookup-option">
+                                        <input
+                                            type="checkbox"
+                                            id="external-lookups"
+                                        >
+
+                                        <span class="custom-checkbox"></span>
+
+                                        Allow external threat intelligence lookups
+                                    </label>
+
+                                    <button id="investigate-button">
+                                        Investigate <span>→</span>
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+                            <p class="disclaimer">
+                                <span>ⓘ</span>
+                                AI-generated analysis may be imperfect.
+                                Verify important security findings independently.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- RIGHT: RESULTS -->
+                    <aside class="investigation-results">
+
+                        <div class="panel-heading">
+                            <div>
+                                <p>INVESTIGATION OUTPUT</p>
+                                <h3>Threat Assessment</h3>
+                            </div>
+                        </div>
+
+                        <div class="risk-panel">
+
+                            <p class="panel-label">CURRENT RISK SCORE</p>
+
+                            <div class="risk-meter-placeholder">
+                                <div class="risk-meter-circle">
+                                    <span id="risk-score">--</span>
+                                    <small>/ 100</small>
+                                </div>
+                            </div>
+
+                            <div id="risk-level" class="risk-level">
+                                AWAITING ANALYSIS
+                            </div>
+
+                        </div>
+
+                        <div class="result-section">
+
+                            <p class="panel-label">EXECUTIVE SUMMARY</p>
+
+                            <div id="result-summary">
+                                <p class="empty-state">
+                                    Start an investigation to view its summary.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="result-section">
+
+                            <p class="panel-label">KEY FINDINGS</p>
+
+                            <div id="result-findings">
+                                <p class="empty-state">
+                                    Evidence will appear here after analysis.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="result-section">
+
+                            <p class="panel-label">RECOMMENDATIONS</p>
+
+                            <div id="result-recommendations">
+                                <p class="empty-state">
+                                    Recommendations will appear here.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- HISTORY PAGE -->
+            <!-- ================================= -->
+
+            <section class="page" id="history-page">
+
+                <div class="page-intro">
+                    <div class="eyebrow">INVESTIGATION RECORDS</div>
+                    <h1>Investigation History</h1>
+                    <p>Review and revisit your saved security investigations.</p>
+                </div>
+
+                <div class="dashboard-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p>ARCHIVE</p>
+                            <h3>All Investigations</h3>
+                        </div>
+                    </div>
+
+                    <div id="history-full-list">
+                        <p class="empty-state">
+                            Loading saved investigations...
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- ANALYTICS PAGE -->
+            <!-- ================================= -->
+
+            <section class="page" id="analytics-page">
+
+                <div class="page-intro">
+                    <div class="eyebrow">SECURITY INSIGHTS</div>
+                    <h1>Analytics</h1>
+                    <p>Understand investigation activity and historical risk patterns.</p>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Records</p>
+                        <h3 id="analytics-total">—</h3>
+                        <span>Saved investigations</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>High Risk</p>
+                        <h3 id="analytics-high">—</h3>
+                        <span>High and critical findings</span>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Average Score</p>
+                        <h3 id="analytics-average">—</h3>
+                        <span>Available reports</span>
+                    </div>
+
+                </div>
+
+                <div class="dashboard-panel analytics-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p>RISK DISTRIBUTION</p>
+                            <h3>Investigation Risk Breakdown</h3>
+                        </div>
+                    </div>
+
+                    <div id="risk-distribution">
+                        <p class="empty-state">
+                            Risk analytics will appear when investigation data is available.
+                        </p>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- SETTINGS PAGE -->
+            <!-- ================================= -->
+
+            <section class="page" id="settings-page">
+
+                <div class="page-intro">
+                    <div class="eyebrow">CONFIGURATION</div>
+                    <h1>Settings</h1>
+                    <p>Review SentinelFlow's configuration and security permissions.</p>
+                </div>
+
+                <div class="dashboard-panel settings-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p>THREAT INTELLIGENCE</p>
+                            <h3>External Lookup Permission</h3>
+                        </div>
+                    </div>
+
+                    <p>
+                        External lookups allow SentinelFlow to query supported
+                        threat intelligence services when relevant.
+                    </p>
+
+                    <p class="settings-note">
+                        Individual investigations still require the external
+                        lookup permission to be enabled in the investigation composer.
+                    </p>
+
+                </div>
+
+                <div class="dashboard-panel settings-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <p>APPLICATION</p>
+                            <h3>System Information</h3>
+                        </div>
+                    </div>
+
+                    <div class="system-information">
+                        <div>
+                            <span>Application</span>
+                            <strong>SentinelFlow</strong>
+                        </div>
+
+                        <div>
+                            <span>Version</span>
+                            <strong>2.0</strong>
+                        </div>
+
+                        <div>
+                            <span>Backend</span>
+                            <strong>FastAPI</strong>
+                        </div>
+
+                        <div>
+                            <span>Database</span>
+                            <strong>SQLite</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
