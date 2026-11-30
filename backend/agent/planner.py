@@ -87,6 +87,25 @@ class AgentDecision(BaseModel):
 
 def build_planner_prompt(state, available_tools):
 
+
+    if state.allow_external_lookups:
+        external_lookup_instruction = """
+External threat intelligence lookups are ENABLED by the user.
+
+When the investigation contains an eligible public HTTP or HTTPS URL:
+- Use VirusTotal to check its existing reputation report.
+- Use URLhaus to check its existing database.
+- Do not submit URLs for scanning.
+- Do not check private, internal, reserved, or confidential addresses.
+- If a lookup is unavailable or returns no record, report that accurately.
+"""
+    else:
+        external_lookup_instruction = """
+External threat intelligence lookups are DISABLED by the user.
+Do not call VirusTotal or URLhaus under any circumstances.
+Continue using the other available investigation tools.
+"""
+
     investigation_data = {
         "investigation_id": state.investigation_id,
         "input_text": state.input_text,
@@ -105,6 +124,9 @@ INVESTIGATION DATA:
 
 AVAILABLE TOOLS:
 {json.dumps(available_tools, indent=2)}
+
+EXTERNAL LOOKUP PERMISSION:
+{external_lookup_instruction}
 
 EXACT TOOL ARGUMENTS:
 {json.dumps(TOOL_INPUTS, indent=2)}

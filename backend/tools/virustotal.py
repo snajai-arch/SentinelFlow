@@ -1,5 +1,5 @@
 
-import hashlib
+import base64
 import ipaddress
 from urllib.parse import urlsplit
 
@@ -86,9 +86,9 @@ def check_url_reputation(url):
         raise ValueError("VirusTotal API key is missing.")
 
     # Generate the SHA-256 identifier for the exact URL.
-    url_id = hashlib.sha256(
+    url_id = base64.urlsafe_b64encode(
         validated_url.encode("utf-8")
-    ).hexdigest()
+    ).decode("ascii").rstrip("=")
 
     headers = {
         "x-apikey": settings.virustotal_api_key

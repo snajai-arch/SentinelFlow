@@ -206,6 +206,7 @@ def test_runner_handles_gemini_failure(monkeypatch):
     assert state.evidence == []
 
 
+
 def test_external_lookup_allowed_only_with_consent(monkeypatch):
     prepare_runner(monkeypatch)
 
@@ -229,12 +230,11 @@ def test_external_lookup_allowed_only_with_consent(monkeypatch):
 
     executed = []
 
-    def fake_execute(*args, **kwargs):
-        executed.append(kwargs.get("allow_external_lookups"))
-        return {
-            "tool": "virustotal",
-            "status": "success"
-        }
+    def fake_execute(tool_name, arguments, **kwargs):
+        executed.append(
+            (tool_name, kwargs.get("allow_external_lookups"))
+        )
+        return {"tool": tool_name, "status": "success"}
 
     monkeypatch.setattr(
         runner,
@@ -248,9 +248,13 @@ def test_external_lookup_allowed_only_with_consent(monkeypatch):
         allow_external_lookups=True
     )
 
-    assert executed == [True]
-    assert state.iteration == 1
-    assert state.is_finished is True
+    assert executed == [
+        ("virustotal", True),
+        ("urlhaus", True)
+    ]
+
+    assert state.completion_status == "completed"
+
 
 def test_runner_marks_gemini_failure_after_evidence_as_partial(monkeypatch):
     prepare_runner(monkeypatch)
@@ -291,3 +295,65 @@ def test_runner_marks_gemini_failure_after_evidence_as_partial(monkeypatch):
     assert state.iteration == 1
     assert len(state.evidence) == 1
     assert state.completion_status == "partial"
+
+
+def test_external_lookups_never_run_when_disabled(monkeypatch):
+    prepare_runner(monkeypatch)
+
+    monkeypatch.setattr(
+        runner,
+        "generate_decision",
+        lambda prompt: make_finish_decision()
+    )
+
+    executed = []
+
+    def fake_execute(tool_name, arguments, **kwargs):
+        executed.append(tool_name)
+        return {"tool": tool_name, "status": "success"}
+
+    monkeypatch.setattr(
+        runner,
+        "execute_safe_tool",
+        fake_execute
+    )
+
+    state = runner.run_investigation(
+        "Check https://example.com",
+        investigation_id=8,
+        allow_external_lookups=False
+    )
+
+    assert executed == []
+    assert state.completion_status == "completed"
+
+
+def test_external_lookups_skip_reserved_ip_addresses(monkeypatch):
+    prepare_runner(monkeypatch)
+
+    monkeypatch.setattr(
+        runner,
+        "generate_decision",
+        lambda prompt: make_finish_decision()
+    )
+
+    executed = []
+
+    def fake_execute(tool_name, arguments, **kwargs):
+        executed.append(tool_name)
+        return {"tool": tool_name, "status": "success"}
+
+    monkeypatch.setattr(
+        runner,
+        "execute_safe_tool",
+        fake_execute
+    )
+
+    state = runner.run_investigation(
+        "Check https://192.0.2.1/login",
+        investigation_id=9,
+        allow_external_lookups=True
+    )
+
+    assert executed == []
+    assert state.completion_status == "completed"
