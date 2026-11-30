@@ -1,22 +1,21 @@
+# SentinelFlow
 
-# SentinelFlow 🛡️
+**An AI-powered cybersecurity investigation agent for suspicious messages, emails, and URLs.**
 
-**An AI-powered cybersecurity investigation agent that analyzes suspicious messages, emails, and URLs.**
+SentinelFlow is a defensive cybersecurity assistant that uses Google Gemini to plan investigations and coordinate specialized analysis tools. It collects evidence, evaluates potential risks, and generates structured reports with findings and recommendations.
 
-SentinelFlow is a defensive cybersecurity assistant designed to help users investigate potentially malicious content. It combines AI-powered planning with specialized analysis tools to collect evidence, assess risks, and generate structured investigation reports.
+## Features
 
-## ✨ Features
+- **AI-powered planning:** Uses Google Gemini to select relevant investigation tools.
+- **Multi-tool analysis:** Analyzes suspicious text, email content, URLs, and domains.
+- **Threat intelligence:** Optional VirusTotal and URLhaus reputation lookups.
+- **Risk assessment:** Produces risk scores, classifications, findings, and recommendations.
+- **Investigation history:** Stores investigation records using SQLite.
+- **Interactive dashboard:** Provides access to investigations, reports, and system information.
+- **Audit logging:** Records tool execution activity for traceability.
+- **Safety controls:** Restricts execution to approved tools and requires permission for external threat-intelligence lookups.
 
-- **AI-Powered Investigation:** Uses Google Gemini to plan and coordinate investigations.
-- **Multi-Tool Analysis:** Combines text, email, URL, and domain analysis tools.
-- **Threat Intelligence:** Supports VirusTotal and URLhaus lookups for additional threat context.
-- **Risk Assessment:** Generates risk scores, classifications, findings, and recommendations.
-- **Investigation History:** Stores investigation records and reports using SQLite.
-- **Interactive Dashboard:** View investigations, analytics, system information, and reports.
-- **Audit Logging:** Records tool execution activity for traceability.
-- **Safety Controls:** Restricts tool execution to approved defensive operations.
-
-## 🧰 Tech Stack
+## Tech Stack
 
 | Component | Technology |
 |---|---|
@@ -25,37 +24,43 @@ SentinelFlow is a defensive cybersecurity assistant designed to help users inves
 | AI | Google Gemini API |
 | Database | SQLite |
 | Validation | Pydantic |
-| HTTP Requests | HTTPX |
+| HTTP requests | HTTPX |
 | Testing | Pytest |
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```text
 SentinelFlow/
-│
 ├── backend/
 │   ├── agent/          # Agent planning and execution
 │   ├── ai/             # Gemini integration
-│   ├── analysis/       # Investigation report generation
+│   ├── analysis/       # Report generation
 │   ├── config/         # Application settings
-│   ├── database/       # SQLite persistence
-│   ├── security/       # Execution guard and audit logging
-│   ├── tools/          # Specialized analysis tools
-│   └── main.py         # FastAPI application
-│
+│   ├── database/      # SQLite persistence
+│   ├── security/      # Tool guard and audit logging
+│   ├── tools/         # Specialized analysis tools
+│   └── main.py        # FastAPI application
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
 │   └── script.js
-│
-├── tests/              # Automated tests
-├── data/               # Local database (generated)
-├── .env.example        # Environment variable template
-├── .gitignore
-└── requirements.txt
+├── tests/
+│   └── trap-pack/     # Trap Pack results and test evidence
+├── traces/             # Demonstration investigation trace
+├── .env.example
+├── AGENT.md
+├── SAFETY.md
+├── requirements.txt
+└── README.md
 ```
 
-## ⚙️ Getting Started
+## Getting Started
+
+### Prerequisites
+
+- Python 3.13 (tested)
+- Git
+- A Google Gemini API key
 
 ### 1. Clone the repository
 
@@ -66,7 +71,7 @@ cd SentinelFlow
 
 ### 2. Create a virtual environment
 
-**Windows:**
+**Windows PowerShell:**
 
 ```powershell
 python -m venv .venv
@@ -83,20 +88,27 @@ source .venv/bin/activate
 ### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root using `.env.example` as a template.
+Create a `.env` file in the project root by copying `.env.example`.
 
-Add your API keys where required:
+Configure the following variables:
 
-- Google Gemini API key
-- VirusTotal API key (optional)
-- URLhaus configuration, if required by the application
+| Variable | Required | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | Yes | Google Gemini API authentication |
+| `GEMINI_MODEL` | No | Model selection; defaults to `gemini-2.5-flash` |
+| `VIRUSTOTAL_API_KEY` | No | Optional VirusTotal reputation lookup |
+| `URLHAUS_AUTH_KEY` | No | Optional URLhaus integration |
 
-**Never commit your `.env` file or expose API keys publicly.**
+VirusTotal and URLhaus integrations are optional. The application can perform its local analysis without those credentials.
+
+**API costs:** Gemini API usage may incur charges or consume API quota according to Google's current pricing and account limits. A Gemini subscription does not necessarily include Gemini API usage. Check the applicable API pricing before running investigations. No partner API keys are provided with this project.
+
+Never commit `.env` or expose API keys publicly.
 
 ### 5. Start the application
 
@@ -106,17 +118,17 @@ python -m uvicorn backend.main:app --reload
 
 Open the dashboard:
 
-**http://127.0.0.1:8000/**
+http://127.0.0.1:8000/
 
 API documentation:
 
-**http://127.0.0.1:8000/docs**
+http://127.0.0.1:8000/docs
 
 Health check:
 
-**http://127.0.0.1:8000/api/health**
+http://127.0.0.1:8000/api/health
 
-## 🧪 Running Tests
+## Running Tests
 
 Run the automated test suite:
 
@@ -124,35 +136,6 @@ Run the automated test suite:
 python -m pytest -q
 ```
 
-## 🔍 How It Works
+The project includes regression tests for analysis and safety-related behaviour.
 
-1. The user submits suspicious text, an email, or a URL.
-2. The AI planner determines which approved analysis tools are relevant.
-3. SentinelFlow executes the selected tools and collects evidence.
-4. The investigation engine evaluates the collected results.
-5. A structured report presents the risk assessment, findings, and recommendations.
-6. Investigation results and relevant activity are stored for later review.
-
-## 🔐 Security & Responsible Use
-
-SentinelFlow is designed for **defensive cybersecurity analysis**.
-
-- User-submitted content is treated as untrusted input.
-- Tool execution is restricted to approved operations.
-- Threat intelligence integrations perform lookups rather than submitting samples.
-- Investigation activity is recorded for traceability.
-- Findings should be treated as indicators, not definitive proof of malicious activity.
-
-SentinelFlow is a decision-support tool and should not replace professional security review.
-
-## 🚧 Project Status
-
-SentinelFlow is an active hackathon project. Features, reliability, and user experience are being improved continuously.
-
-## 👥 Team NEXORA
-
-Built for the **Agentware 72-Hour Hackathon**.
-
----
-
-*Making suspicious digital interactions easier to investigate.*
+Trap Pack test results and supporting investigation evidence are available under:

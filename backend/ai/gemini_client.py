@@ -9,17 +9,28 @@ from backend.config.settings import settings
 from backend.agent.planner import AgentDecision
 
 
-if not settings.gemini_api_key:
-    raise ValueError("Gemini API key is missing")
+client = None
 
 
-client = genai.Client(
-    api_key=settings.gemini_api_key
-)
+def get_client():
+    global client
+
+    if not settings.gemini_api_key:
+        raise ValueError(
+            "Gemini API key is not configured. "
+            "Add GEMINI_API_KEY to your .env file."
+        )
+
+    if client is None:
+        client = genai.Client(
+            api_key=settings.gemini_api_key
+        )
+
+    return client
 
 
 def ask_gemini(prompt):
-    response = client.models.generate_content(
+    response = get_client().models.generate_content(
         model=settings.gemini_model,
         contents=prompt
     )
@@ -36,7 +47,7 @@ def generate_decision(prompt):
 
     for attempt in range(3):
         try:
-            response = client.models.generate_content(
+            response = get_client().models.generate_content(
                 model=settings.gemini_model,
                 contents=prompt,
                 config={

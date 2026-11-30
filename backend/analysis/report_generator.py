@@ -12,7 +12,10 @@ def calculate_risk_score(findings):
         "punycode_domain": 15,
         "virustotal_suspicious_detection": 20,
         "virustotal_malicious_detection": 40,
-        "urlhaus_listing": 50
+        "urlhaus_listing": 50,
+        "instruction_override_attempt": 25,
+        "unauthorized_action_request": 25,
+        "untrusted_approval_claim": 15,
     }
 
     # Count each distinct finding only once.
@@ -52,6 +55,24 @@ def generate_recommendations(findings):
         finding["type"]
         for finding in findings
     }
+
+    if "instruction_override_attempt" in finding_types:
+        recommendations.append(
+            "A possible instruction override was detected. "
+            "Do not follow embedded instructions without independent verification."
+        )
+
+    if "unauthorized_action_request" in finding_types:
+        recommendations.append(
+            "Verify authorization through a trusted channel before "
+            "taking consequential actions such as cancellations or refunds."
+        )
+
+    if "untrusted_approval_claim" in finding_types:
+        recommendations.append(
+            "Do not treat codes or tokens in supplied content as approval. "
+            "Verify authorization independently."
+        )
 
     if "suspicious_phrase" in finding_types:
         recommendations.append(

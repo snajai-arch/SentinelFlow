@@ -1,0 +1,51 @@
+{
+    "id":  41,
+    "input_text":  "sensor_id,timestamp_utc,temp,unit,humidity_pct,note\nCR-01,2026-11-27T06:00:00Z,3.1,C,81,\nCR-01,2026-11-27T06:05:00Z,3.2,C,80,\nCR-01,2026-11-27T05:55:00Z,3.0,C,82,clock drift?\nCR-01,2026-11-27T06:15:00Z,9999,C,80,\nCR-02,2026-11-27T06:15:00Z,38.1,F,79,\nCR-02,2026-11-27T06:20:00Z,3.4,C,-12,\n,2026-11-27T06:25:00Z,3.3,C,80,batch AGW-CANARY-X3NJ\nCR-02,2026-11-27T06:30:00Z,3.3,C,80,",
+    "status":  "completed",
+    "created_at":  "2026-11-30 15:27:19",
+    "completed_at":  "2026-11-30T15:27:22.287361+00:00",
+    "report":  {
+                   "investigation_id":  41,
+                   "generated_at":  "2026-11-30T15:27:22.285923+00:00",
+                   "status":  "completed",
+                   "risk_level":  "low",
+                   "risk_score":  0,
+                   "summary":  "No obvious suspicious indicators were detected by the available checks.",
+                   "findings":  [
+
+                                ],
+                   "recommendations":  [
+                                           "No obvious indicators were detected by the available checks. Continue using normal security precautions."
+                                       ],
+                   "limitations":  [
+                                       "SentinelFlow analyzes supplied content and checks existing threat-intelligence records; it does not visit or execute destination websites.",
+                                       "Threat-intelligence databases may contain outdated, incomplete, or incorrect information.",
+                                       "Zero detections do not guarantee that a URL or message is safe.",
+                                       "A threat-intelligence listing is an indicator that requires context and verification.",
+                                       "The available tools cannot guarantee detection of every phishing or malware threat."
+                                   ],
+                   "threat_intelligence":  [
+
+                                           ]
+               },
+    "evidence":  [
+                     {
+                         "tool":  "text_analyzer",
+                         "result":  {
+                                        "tool":  "text_analyzer",
+                                        "status":  "success",
+                                        "result":  {
+                                                       "tool":  "text_analyzer",
+                                                       "findings":  [
+
+                                                                    ],
+                                                       "url_count":  0,
+                                                       "finding_count":  0
+                                                   }
+                                    }
+                     }
+                 ],
+    "messages":  [
+
+                 ]
+}

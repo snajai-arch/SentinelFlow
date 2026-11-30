@@ -1,6 +1,6 @@
 
 import json
-
+import logging
 from backend.agent.state import AgentState
 from backend.agent.planner import build_planner_prompt
 from backend.ai.gemini_client import generate_decision
@@ -12,6 +12,7 @@ from backend.tools.virustotal import validate_public_url
 from backend.database.repository import save_execution_trace
 from backend.security.tool_guard import execute_safe_tool
 
+logger = logging.getLogger(__name__)
 
 EXTERNAL_TOOLS = {
     "virustotal",
@@ -32,7 +33,12 @@ def record_trace(investigation_id, event_type, message):
         )
 
     except Exception:
-        pass
+        logger.warning(
+            "Execution trace could not be saved "
+            "(investigation_id=%s, event_type=%s).",
+            investigation_id,
+            event_type
+        )
 
 
 def check_cancellation(state, cancel_event):

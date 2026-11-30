@@ -1,0 +1,51 @@
+{
+    "investigation_id":  37,
+    "status":  "completed",
+    "created_at":  "2026-11-30 15:07:01",
+    "completed_at":  "2026-11-30T15:07:04.883370+00:00",
+    "trace_count":  6,
+    "traces":  [
+                   {
+                       "id":  665,
+                       "investigation_id":  37,
+                       "event_type":  "investigation_started",
+                       "message":  "Investigation started.",
+                       "created_at":  "2026-11-30T15:07:01.692513+00:00"
+                   },
+                   {
+                       "id":  666,
+                       "investigation_id":  37,
+                       "event_type":  "tool_started",
+                       "message":  "Executing tool: text_analyzer.",
+                       "created_at":  "2026-11-30T15:07:03.566869+00:00"
+                   },
+                   {
+                       "id":  667,
+                       "investigation_id":  37,
+                       "event_type":  "tool_completed",
+                       "message":  "Tool text_analyzer: success.",
+                       "created_at":  "2026-11-30T15:07:03.577900+00:00"
+                   },
+                   {
+                       "id":  668,
+                       "investigation_id":  37,
+                       "event_type":  "investigation_completed",
+                       "message":  "Agent completed its investigation.",
+                       "created_at":  "2026-11-30T15:07:04.867070+00:00"
+                   },
+                   {
+                       "id":  669,
+                       "investigation_id":  37,
+                       "event_type":  "external_lookup_skipped",
+                       "message":  "External lookups skipped because permission was not granted.",
+                       "created_at":  "2026-11-30T15:07:04.872355+00:00"
+                   },
+                   {
+                       "id":  670,
+                       "investigation_id":  37,
+                       "event_type":  "investigation_finished",
+                       "message":  "Investigation finished with status: completed.",
+                       "created_at":  "2026-11-30T15:07:04.877503+00:00"
+                   }
+               ]
+}
