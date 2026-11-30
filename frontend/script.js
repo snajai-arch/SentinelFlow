@@ -361,6 +361,142 @@ score.textContent = riskScore !== null
     }
 
 
+
+// Threat Intelligence
+const threatPanel =
+    document.getElementById("result-threat-intelligence");
+
+threatPanel.replaceChildren();
+
+const threatData = report.threat_intelligence || [];
+
+if (threatData.length > 0) {
+
+    threatData.forEach(function (item) {
+
+        const card = document.createElement("div");
+        card.className = "threat-card";
+
+        const heading = document.createElement("h4");
+        heading.textContent = item.provider || "Threat Intelligence";
+
+        card.appendChild(heading);
+
+        function addDetail(label, value) {
+            const line = document.createElement("p");
+            line.textContent = label + ": " + value;
+            card.appendChild(line);
+        }
+
+        addDetail("Status", item.status || "Unavailable");
+
+        if (item.provider === "VirusTotal") {
+
+            const stats = item.analysis_stats || {};
+
+            addDetail(
+                "Classification",
+                item.classification || "Unavailable"
+            );
+
+            addDetail("Hostname", item.hostname || "Unavailable");
+
+            addDetail(
+                "Malicious detections",
+                stats.malicious ?? "Unavailable"
+            );
+
+            addDetail(
+                "Suspicious detections",
+                stats.suspicious ?? "Unavailable"
+            );
+
+            addDetail(
+                "Harmless detections",
+                stats.harmless ?? "Unavailable"
+            );
+
+            addDetail(
+                "Undetected",
+                stats.undetected ?? "Unavailable"
+            );
+
+            addDetail(
+                "Reputation",
+                item.reputation ?? "Unavailable"
+            );
+
+            const analysisDate = item.last_analysis_date
+                ? new Date(item.last_analysis_date * 1000).toLocaleString()
+                : "Unavailable";
+
+            addDetail("Last analysis", analysisDate);
+
+            if (item.classification === "no_detections") {
+                addDetail(
+                    "Explanation",
+                    "No malicious or suspicious detections were reported. This does not guarantee safety."
+                );
+            }
+
+        } else if (item.provider === "URLhaus") {
+
+            addDetail(
+                "Classification",
+                item.classification || "Unavailable"
+            );
+
+            addDetail("Hostname", item.hostname || "Unavailable");
+
+            addDetail("Threat", item.threat || "Unavailable");
+
+            addDetail(
+                "URL status",
+                item.url_status || "Unavailable"
+            );
+
+            addDetail(
+                "Date added",
+                item.date_added || "Unavailable"
+            );
+
+            addDetail(
+                "Tags",
+                Array.isArray(item.tags) && item.tags.length > 0
+                    ? item.tags.join(", ")
+                    : "None reported"
+            );
+
+            if (item.status === "not_found") {
+                addDetail(
+                    "Explanation",
+                    "This URL was not found in the URLhaus database. This does not guarantee safety."
+                );
+            }
+
+            if (item.reference) {
+                addDetail("Reference", item.reference);
+            }
+        }
+
+        threatPanel.appendChild(card);
+
+    });
+
+} else {
+
+    const emptyMessage = document.createElement("p");
+
+    emptyMessage.className = "empty-state";
+
+    emptyMessage.textContent =
+        "No external threat intelligence results are available for this investigation.";
+
+    threatPanel.appendChild(emptyMessage);
+}
+
+
+
     // Recommendations
     const recommendationsPanel =
         document.getElementById("result-recommendations");
@@ -614,6 +750,7 @@ async function updateOverview() {
         const investigations = data.investigations;
 
         const total = investigations.length;
+        document.getElementById("stat-total").textContent = total;
 
         const toolsResponse = await fetch("/api/tools");
 

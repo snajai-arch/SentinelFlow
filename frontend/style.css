@@ -968,9 +968,11 @@ input:focus-visible {
 .investigation-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.55fr) minmax(285px, 0.8fr);
+    align-items: stretch;
     gap: 17px;
 
-    min-height: calc(100vh - 155px);
+    height: calc(100vh - 115px);
+    min-height: 650px;
 }
 
 .investigation-chat,
@@ -986,7 +988,16 @@ input:focus-visible {
     display: flex;
     flex-direction: column;
 
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+
     padding: 22px;
+
+    background: rgba(14, 27, 44, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
     overflow: hidden;
 }
 
@@ -1031,8 +1042,8 @@ input:focus-visible {
 .chat-welcome {
     position: relative;
 
-    margin: 17px 0 22px;
-    padding: 23px;
+    margin: 12px 0 14px;
+    padding: 17px;
 
     background:
         radial-gradient(
@@ -1080,7 +1091,7 @@ input:focus-visible {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 9px;
 
-    margin-top: 23px;
+     margin-top: 15px;
 }
 
 .capability-card {
@@ -1137,13 +1148,38 @@ input:focus-visible {
 #chat-messages {
     display: flex;
     flex-direction: column;
-    gap: 17px;
+    gap: 13px;
 
-    flex: 1;
-    min-height: 120px;
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
 
-    padding-top: 12px;
-    margin-bottom: 19px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+
+    padding: 12px 10px 12px 0;
+    margin-bottom: 12px;
+}
+
+/* Keep welcome content and composer from shrinking */
+
+.chat-welcome {
+    flex-shrink: 0;
+}
+
+.composer-wrapper {
+    flex-shrink: 0;
+    margin-top: auto;
+}
+
+/* Allow threat assessment to scroll independently */
+
+.investigation-results {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px;
 }
 
 .assistant-message,
@@ -1157,6 +1193,8 @@ input:focus-visible {
     line-height: 1.8;
 
     overflow-wrap: anywhere;
+
+    flex: 0 0 auto;
 }
 
 .assistant-message {
@@ -1417,16 +1455,22 @@ input:focus-visible {
 
 
 /* =========================================
-   12. RESULTS PANEL
+   12. THREAT ASSESSMENT / RESULTS PANEL
 ========================================= */
 
 .investigation-results {
     display: flex;
     flex-direction: column;
-    gap: 17px;
+    gap: 16px;
 
-    padding: 19px;
-    overflow: hidden;
+    padding: 20px;
+    min-width: 0;
+
+    background: rgba(14, 27, 44, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    overflow-y: auto;
 }
 
 .investigation-results > .panel-heading {
@@ -1435,12 +1479,14 @@ input:focus-visible {
     border-bottom: 1px solid var(--border);
 }
 
+/* Risk score card */
+
 .risk-panel {
     display: flex;
     flex-direction: column;
     align-items: center;
 
-    padding: 19px 10px;
+    padding: 22px 14px;
 
     background:
         radial-gradient(
@@ -1462,7 +1508,7 @@ input:focus-visible {
 }
 
 .risk-meter-placeholder {
-    margin: 19px 0 15px;
+    margin: 18px 0 14px;
 }
 
 .risk-meter-circle {
@@ -1480,14 +1526,14 @@ input:focus-visible {
     border-radius: 50%;
 
     box-shadow: 0 0 25px rgba(84, 214, 255, 0.09);
-
     background: #0D1A2B;
 }
 
-.risk-meter-circle span {
+#risk-score {
     color: white;
     font-size: 35px;
     font-weight: 700;
+    letter-spacing: -1px;
 }
 
 .risk-meter-circle small {
@@ -1495,8 +1541,11 @@ input:focus-visible {
     font-size: 10px;
 }
 
-.risk-level {
+#risk-level {
+    display: inline-block;
+
     padding: 7px 15px;
+    margin-top: 2px;
 
     background: #192B40;
     border: 1px solid #344D69;
@@ -1508,8 +1557,30 @@ input:focus-visible {
     letter-spacing: 1px;
 }
 
+#risk-level.risk-low {
+    color: var(--green);
+    background: #102B29;
+    border-color: #286C5D;
+}
+
+#risk-level.risk-medium {
+    color: var(--amber);
+    background: #30291B;
+    border-color: #76602E;
+}
+
+#risk-level.risk-high {
+    color: var(--red);
+    background: #321C27;
+    border-color: #79404A;
+}
+
+/* Summary, findings and recommendations */
+
 .result-section {
-    padding: 14px;
+    min-width: 0;
+
+    padding: 17px;
 
     background: #111F32;
     border: 1px solid var(--border);
@@ -1517,33 +1588,133 @@ input:focus-visible {
 }
 
 .result-section > div {
-    margin-top: 10px;
+    margin-top: 12px;
 }
 
 .result-section p {
     color: #A8B9CE;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.8;
 }
 
-.result-section ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-}
+/* Summary text */
 
-.result-section li {
-    padding: 9px;
+#result-summary {
+    padding: 12px;
 
     background: #16283F;
     border: 1px solid #2A415C;
-    border-radius: 6px;
+    border-radius: 7px;
+}
+
+/* Findings and recommendation lists
+   Your JavaScript appends li directly
+   into these two containers. */
+
+#result-findings,
+#result-recommendations {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+    margin-top: 12px;
+}
+
+/* Individual list items */
+
+#result-findings li,
+#result-recommendations li {
+    display: block;
+    width: 100%;
+
+    padding: 11px 13px;
+    margin: 0;
+
+    background: #16283F;
+    border: 1px solid #2A415C;
+    border-radius: 7px;
 
     color: #BDCCDE;
     font-size: 10px;
     line-height: 1.7;
+
+    overflow-wrap: anywhere;
 }
+
+/* Subtle distinction between the two lists */
+
+#result-findings li {
+    border-left: 3px solid var(--amber);
+}
+
+#result-recommendations li {
+    border-left: 3px solid var(--green);
+}
+
+/* Empty states */
+
+.result-section .empty-state {
+    padding: 12px;
+    margin: 0;
+
+    color: #718DAA;
+    text-align: center;
+    font-size: 10px;
+}
+
+/* Threat intelligence provider cards */
+
+.threat-card {
+    padding: 15px;
+    margin-bottom: 12px;
+
+    background: #16283F;
+    border: 1px solid #2A415C;
+    border-radius: 9px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.threat-card:last-child {
+    margin-bottom: 0;
+}
+
+.threat-card h4 {
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+
+    color: var(--cyan);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+
+    border-bottom: 1px solid #304761;
+}
+
+.threat-card p {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    margin: 0;
+    padding: 8px 0;
+
+    color: #A8B9CE;
+    font-size: 10px;
+    line-height: 1.6;
+
+    border-bottom: 1px solid rgba(80, 110, 140, 0.15);
+}
+
+.threat-card p:last-child {
+    border-bottom: none;
+}
+
+.threat-card p:first-of-type {
+    color: #D5E4F4;
+}
+
 
 
 /* =========================================
@@ -1633,6 +1804,23 @@ body::-webkit-scrollbar-thumb,
     border-radius: 5px;
 }
 
+#chat-messages::-webkit-scrollbar,
+.investigation-results::-webkit-scrollbar {
+    width: 7px;
+}
+
+#chat-messages::-webkit-scrollbar-thumb,
+.investigation-results::-webkit-scrollbar-thumb {
+    background: #45617F;
+    border-radius: 10px;
+}
+
+#chat-messages::-webkit-scrollbar-track,
+.investigation-results::-webkit-scrollbar-track {
+    background: #101D30;
+    border-radius: 10px;
+}
+
 
 /* =========================================
    17. RESPONSIVE - TABLET
@@ -1654,7 +1842,13 @@ body::-webkit-scrollbar-thumb,
     }
 
     .investigation-layout {
-        grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(285px, 0.8fr);
+    align-items: stretch;
+    gap: 17px;
+
+    height: calc(100vh - 155px);
+    min-height: 600px;
     }
 
     .capability-grid {
@@ -1784,16 +1978,21 @@ body::-webkit-scrollbar-thumb,
     }
 
     .investigation-layout {
-        grid-template-columns: 1fr;
-    }
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+}
 
-    .investigation-chat {
-        padding: 15px;
-    }
+.investigation-chat {
+    height: 650px;
+    min-height: 550px;
+}
 
-    .investigation-results {
-        padding: 15px;
-    }
+.investigation-results {
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+}
 
     .chat-welcome {
         padding: 19px;
@@ -2066,76 +2265,3 @@ body::-webkit-scrollbar-thumb,
 }
 
 
-/* Threat Assessment Panel */
-
-#risk-score {
-    font-size: 32px;
-    font-weight: 700;
-    margin: 12px 0 6px;
-    letter-spacing: -1px;
-}
-
-#risk-level {
-    display: inline-block;
-    padding: 6px 12px;
-    margin: 8px 0 16px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
-    background: #252b3a;
-}
-
-#risk-level.risk-low {
-    color: #4ade80;
-    background: #143324;
-}
-
-#risk-level.risk-medium {
-    color: #facc15;
-    background: #393116;
-}
-
-#risk-level.risk-high {
-    color: #fb923c;
-    background: #3b2619;
-}
-
-#risk-level.risk-critical {
-    color: #f87171;
-    background: #3b1d25;
-}
-
-#result-summary {
-    line-height: 1.7;
-    color: #b8c0d4;
-    padding: 12px;
-    margin: 10px 0 18px;
-    background: #171b26;
-    border: 1px solid #292f40;
-    border-radius: 10px;
-}
-
-#result-findings,
-#result-recommendations {
-    padding: 12px 12px 12px 32px;
-    margin: 10px 0 18px;
-    background: #171b26;
-    border: 1px solid #292f40;
-    border-radius: 10px;
-    color: #c5ccdc;
-    line-height: 1.7;
-}
-
-#result-findings li,
-#result-recommendations li {
-    padding: 5px 0;
-}
-
-#result-findings li::marker {
-    color: #fb923c;
-}
-
-#result-recommendations li::marker {
-    color: #4ade80;
-}
