@@ -152,11 +152,12 @@ def generate_limitations(state):
         # Check the provider's own response.
         if tool_name in ("virustotal", "urlhaus"):
 
+
             provider_result = result.get("result", {})
             provider_status = provider_result.get("status")
 
             successful_statuses = {
-                "virustotal": {"success"},
+                "virustotal": {"success", "not_found"},
                 "urlhaus": {"listed", "not_found"}
             }
 

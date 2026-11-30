@@ -9,10 +9,222 @@ const newChatButton = document.getElementById("new-chat");
 const historyList = document.getElementById("history-list");
 let allInvestigations = [];
 let showAllHistory = false;
+const stopInvestigationButton =
+    document.getElementById("stop-investigation");
 
 // Remember the currently active investigation
 
 let activeInvestigationId = null;
+
+// Live investigation monitoring
+
+let progressPollingTimer = null;
+let lastTraceId = 0;
+
+function stopProgressPolling() {
+    if (progressPollingTimer !== null) {
+        clearInterval(progressPollingTimer);
+        progressPollingTimer = null;
+    }
+}
+
+async function stopInvestigation() {
+
+    if (activeInvestigationId === null) {
+        return;
+    }
+
+    stopInvestigationButton.disabled = true;
+    stopInvestigationButton.textContent = "STOPPING...";
+
+    try {
+
+        const response = await fetch(
+            `/api/investigations/${activeInvestigationId}/cancel`,
+            {
+                method: "POST"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Could not stop investigation.");
+        }
+
+        addAssistantMessage(
+            "Stop signal sent. Waiting for the agent to stop safely..."
+        );
+
+    } catch (error) {
+
+        addAssistantMessage("Stop request failed: " + error.message);
+
+        stopInvestigationButton.disabled = false;
+        stopInvestigationButton.textContent = "STOP INVESTIGATION";
+
+    }
+}
+
+stopInvestigationButton.addEventListener("click", stopInvestigation);
+
+function resetAgentActivity() {
+    stopProgressPolling();
+    lastTraceId = 0;
+
+    document.getElementById("agent-activity").replaceChildren();
+
+    document.getElementById("activity-status").textContent = "IDLE";
+    document.getElementById("activity-status").className = "";
+}
+
+function renderAgentActivity(traces) {
+    const container = document.getElementById("agent-activity");
+
+    traces.forEach(function (trace) {
+
+        // Ignore events already displayed
+        if (trace.id <= lastTraceId) {
+            return;
+        }
+
+        lastTraceId = trace.id;
+
+        const eventCard = document.createElement("div");
+        eventCard.className = "activity-event";
+
+        if (
+            trace.event_type.includes("failed") ||
+            trace.event_type.includes("blocked")
+        ) {
+            eventCard.classList.add(
+                trace.event_type.includes("blocked") ? "blocked" : "failed"
+            );
+        }
+
+        if (trace.event_type.includes("completed")) {
+            eventCard.classList.add("completed");
+        }
+
+        const heading = document.createElement("strong");
+        heading.textContent = trace.event_type
+            .replaceAll("_", " ")
+            .toUpperCase();
+
+        const message = document.createElement("p");
+        message.textContent = trace.message;
+
+        const timestamp = document.createElement("small");
+        timestamp.textContent = new Date(
+            trace.created_at
+        ).toLocaleTimeString();
+
+        eventCard.append(heading, message, timestamp);
+        container.appendChild(eventCard);
+
+    });
+}
+
+async function checkInvestigationProgress(investigationId) {
+
+    try {
+
+        const response = await fetch(
+            `/api/investigations/${investigationId}/progress`
+        );
+
+        if (!response.ok) {
+            throw new Error("Could not retrieve investigation progress.");
+        }
+
+        const data = await response.json();
+
+        renderAgentActivity(data.traces || []);
+
+        const statusElement = document.getElementById("activity-status");
+
+        statusElement.textContent = data.status.toUpperCase();
+        statusElement.className = data.status.toLowerCase();
+
+        if (data.status === "completed") {
+
+            stopInvestigationButton.hidden = true;
+            stopInvestigationButton.disabled = false;
+
+            stopProgressPolling();
+
+            // Retrieve the completed report
+            const reportResponse = await fetch(
+                `/api/investigations/${investigationId}`
+            );
+
+            if (!reportResponse.ok) {
+                throw new Error("Could not retrieve the completed report.");
+            }
+
+            const savedData = await reportResponse.json();
+
+            if (savedData.report) {
+                displayReport(savedData.report);
+            }
+
+            addAssistantMessage(
+                "Investigation completed. The report and execution trace are available."
+            );
+
+            loadHistory();
+
+            investigateButton.disabled = false;
+        }
+
+        else if (data.status === "failed") {
+
+            stopInvestigationButton.hidden = true;
+            stopInvestigationButton.disabled = false;
+
+            stopProgressPolling();
+
+            addAssistantMessage(
+                "The investigation failed. Check the Agent Activity panel for details."
+            );
+
+            investigateButton.disabled = false;
+        }
+
+        else if (data.status === "cancelled") {
+
+    stopProgressPolling();
+
+    stopInvestigationButton.hidden = true;
+    stopInvestigationButton.disabled = false;
+    stopInvestigationButton.textContent = "STOP INVESTIGATION";
+
+    addAssistantMessage(
+        "Investigation stopped. The available findings have been saved."
+    );
+
+    investigateButton.disabled = false;
+
+    loadHistory();
+}
+
+    } catch (error) {
+
+        console.error("Progress monitoring error:", error);
+
+    }
+}
+
+function startProgressPolling(investigationId) {
+
+    stopProgressPolling();
+
+    checkInvestigationProgress(investigationId);
+
+    progressPollingTimer = setInterval(function () {
+        checkInvestigationProgress(investigationId);
+    }, 1500);
+}
 
 
 // Send a message when the button is clicked
@@ -62,23 +274,23 @@ async function sendMessage() {
 
         if (activeInvestigationId === null) {
 
-            response = await fetch("/api/investigations", {
+        response = await fetch("/api/investigations/start", {
 
-                method: "POST",
+            method: "POST",
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-                body: JSON.stringify({
+            body: JSON.stringify({
 
-                    input_text: userInput,
+                input_text: userInput,
 
-                    allow_external_lookups: externalLookups.checked
+                allow_external_lookups: externalLookups.checked
 
-                })
+            })
 
-            });
+        });
 
         }
 
@@ -120,14 +332,21 @@ async function sendMessage() {
         // Handle the first investigation response
 
         if (activeInvestigationId === null) {
-
-            // Save the ID automatically
-
             activeInvestigationId = data.investigation_id;
+            console.log("START API RESPONSE:", data);
+            stopInvestigationButton.hidden = false;
+            stopInvestigationButton.disabled = false;
+            stopInvestigationButton.textContent = "STOP INVESTIGATION";
 
-            // Display the complete investigation report
+            document.getElementById("activity-status").textContent = "RUNNING";
+            document.getElementById("activity-status").className = "running";
 
-            displayReport(data.report);
+            addAssistantMessage(
+                "Investigation #" + activeInvestigationId +
+                " started. Monitoring agent execution..."
+            );
+
+            startProgressPolling(activeInvestigationId);
 
             loadHistory();
 
@@ -163,9 +382,16 @@ async function sendMessage() {
 
     } finally {
 
-        investigateButton.disabled = false;
+    // Follow-up requests can finish normally.
+    // New investigations remain disabled while polling.
 
+    if (activeInvestigationId !== null && progressPollingTimer !== null) {
+        investigateButton.disabled = true;
+    } else {
+        investigateButton.disabled = false;
     }
+
+}
 
 }
 
@@ -1112,6 +1338,11 @@ async function loadSavedInvestigation(id) {
         }
 
         activeInvestigationId = data.id;
+stopInvestigationButton.hidden = true;
+stopInvestigationButton.disabled = false;
+stopInvestigationButton.textContent = "STOP INVESTIGATION";
+
+console.log("STOP BUTTON SHOWN:", activeInvestigationId);
 
         // Open the investigation workspace.
         switchPage("investigate");

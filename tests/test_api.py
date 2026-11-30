@@ -1,4 +1,4 @@
-
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -232,3 +232,31 @@ def test_get_saved_investigation_includes_conversation(client):
 
     assert data["messages"][1]["role"] == "assistant"
     assert data["messages"][1]["content"] == "I found a suspicious link."
+
+
+
+def test_cancel_running_investigation(client, monkeypatch):
+    cancel_event = threading.Event()
+    investigation_id = 123
+
+    monkeypatch.setattr(
+        main,
+        "get_saved_investigation",
+        lambda investigation_id: {"status": "running"}
+    )
+
+    monkeypatch.setitem(
+        main.active_cancellations,
+        investigation_id,
+        cancel_event
+    )
+
+    response = client.post(
+        f"/api/investigations/{investigation_id}/cancel"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "cancellation_requested"
+    assert cancel_event.is_set() is True
+
+    main.active_cancellations.pop(investigation_id, None)

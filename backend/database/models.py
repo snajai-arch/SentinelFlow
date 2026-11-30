@@ -74,6 +74,35 @@ def create_tables():
         ON conversation_messages(investigation_id, id)
     """)
 
+        # Execution traces table
+
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS execution_traces (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            investigation_id INTEGER NOT NULL,
+
+            event_type TEXT NOT NULL,
+
+            message TEXT NOT NULL,
+
+            created_at TEXT NOT NULL,
+
+            FOREIGN KEY (investigation_id)
+                REFERENCES investigations(id)
+                ON DELETE CASCADE
+        )
+    """)
+
+    # Index for retrieving traces belonging to an investigation
+
+    connection.execute("""
+        CREATE INDEX IF NOT EXISTS
+        idx_execution_traces_investigation
+        ON execution_traces(investigation_id, id)
+    """)
+
     connection.commit()
 
     connection.close()

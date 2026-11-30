@@ -1,8 +1,9 @@
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, BackgroundTasks
 from pydantic import BaseModel, Field
 import json
 import logging
+import threading
 from backend.tools.register import register_default_tools
 from backend.ai.gemini_client import ask_gemini
 from backend.tools.registry import list_tools
@@ -19,12 +20,15 @@ from backend.database.repository import (
     get_saved_investigation,
     delete_investigation,
     save_conversation_message,
-    get_conversation_messages
+    get_conversation_messages,
+    get_execution_traces
 )
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 
 logger = logging.getLogger(__name__)
+
+active_cancellations = {}
 
 app = FastAPI(
     title="SentinelFlow",
@@ -91,6 +95,50 @@ def get_available_tools():
         "tools": tools
     }
 
+def run_background_investigation(
+    investigation_id,
+    input_text,
+    allow_external_lookups,
+    cancel_event
+):
+
+    try:
+
+        update_status(investigation_id, "running")
+
+        state = run_investigation(
+            input_text=input_text,
+            investigation_id=investigation_id,
+            allow_external_lookups=allow_external_lookups,
+            cancel_event=cancel_event
+        )
+
+        if state.completion_status == "cancelled":
+            update_status(investigation_id, "cancelled")
+
+        report = generate_report(state)
+
+        save_investigation_result(
+            investigation_id,
+            report,
+            state.evidence
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Background investigation failed for ID %s",
+            investigation_id
+        )
+
+        if cancel_event.is_set():
+            update_status(investigation_id, "cancelled")
+        else:
+            update_status(investigation_id, "failed")
+
+    finally:
+        active_cancellations.pop(investigation_id, None)
+
 
 @app.post("/api/investigations")
 def investigate(request: InvestigationRequest):
@@ -144,6 +192,105 @@ def investigate(request: InvestigationRequest):
             detail="Investigation failed."
         ) from error
 
+
+@app.post("/api/investigations/start", status_code=202)
+def start_background_investigation_endpoint(
+    request: InvestigationRequest,
+    background_tasks: BackgroundTasks
+):
+
+    create_tables()
+
+    input_text = request.input_text.strip()
+
+    if not input_text:
+        raise HTTPException(
+            status_code=400,
+            detail="Input cannot be empty."
+        )
+
+    investigation_id = create_investigation(input_text)
+    cancel_event = threading.Event()
+    active_cancellations[investigation_id] = cancel_event
+
+    update_status(
+        investigation_id,
+        "running"
+    )
+
+    background_tasks.add_task(
+        run_background_investigation,
+        investigation_id,
+        input_text,
+        request.allow_external_lookups,
+        cancel_event
+    )
+
+    return {
+        "investigation_id": investigation_id,
+        "status": "running",
+        "external_lookups_allowed": request.allow_external_lookups,
+        "message": "Investigation started."
+    }
+
+
+@app.post("/api/investigations/{investigation_id}/cancel")
+def cancel_investigation(investigation_id: int):
+
+    investigation = get_saved_investigation(investigation_id)
+
+    if investigation is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Investigation not found."
+        )
+
+    if investigation["status"] != "running":
+        raise HTTPException(
+            status_code=400,
+            detail="Investigation is not currently running."
+        )
+
+    cancel_event = active_cancellations.get(investigation_id)
+
+    if cancel_event is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Cancellation is unavailable for this investigation."
+        )
+
+    cancel_event.set()
+
+    return {
+        "investigation_id": investigation_id,
+        "status": "cancellation_requested",
+        "message": "Stop signal sent to the agent."
+    }
+
+
+@app.get("/api/investigations/{investigation_id}/progress")
+def investigation_progress(investigation_id: int):
+
+    investigation = get_saved_investigation(
+        investigation_id
+    )
+
+    if investigation is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Investigation not found."
+        )
+
+    traces = get_execution_traces(investigation_id)
+
+    return {
+        "investigation_id": investigation_id,
+        "status": investigation["status"],
+        "created_at": investigation["created_at"],
+        "completed_at": investigation["completed_at"],
+        "trace_count": len(traces),
+        "traces": traces
+    }
 
 @app.get("/api/investigations")
 def investigation_history():

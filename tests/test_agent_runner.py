@@ -1,6 +1,6 @@
 
 import backend.agent.runner as runner
-
+import threading
 from backend.agent.planner import AgentDecision
 from backend.config.settings import settings
 
@@ -357,3 +357,37 @@ def test_external_lookups_skip_reserved_ip_addresses(monkeypatch):
 
     assert executed == []
     assert state.completion_status == "completed"
+
+
+
+def test_runner_stops_when_cancelled_before_start(monkeypatch):
+    import threading
+    import backend.agent.runner as runner
+
+    prepare_runner(monkeypatch)
+
+    cancel_event = threading.Event()
+    cancel_event.set()
+
+    execution_count = 0
+
+    def fake_execute(*args, **kwargs):
+        nonlocal execution_count
+        execution_count += 1
+        return {"tool": "text_analyzer", "status": "success"}
+
+    monkeypatch.setattr(
+        runner,
+        "execute_safe_tool",
+        fake_execute
+    )
+
+    state = runner.run_investigation(
+        "Check this suspicious message",
+        investigation_id=99,
+        cancel_event=cancel_event
+    )
+
+    assert state.is_finished is True
+    assert state.completion_status == "cancelled"
+    assert execution_count == 0

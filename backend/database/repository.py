@@ -189,3 +189,49 @@ def delete_investigation(investigation_id):
         connection.commit()
 
         return cursor.rowcount > 0
+
+    
+def save_execution_trace(investigation_id, event_type, message):
+
+    if not event_type or not isinstance(event_type, str):
+        raise ValueError("Invalid event type.")
+
+    if not message or not isinstance(message, str):
+        raise ValueError("Invalid trace message.")
+
+    with database_connection() as connection:
+
+        cursor = connection.execute(
+            """
+            INSERT INTO execution_traces
+            (investigation_id, event_type, message, created_at)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                investigation_id,
+                event_type,
+                message,
+                datetime.now(timezone.utc).isoformat()
+            )
+        )
+
+        connection.commit()
+
+        return cursor.lastrowid
+
+
+def get_execution_traces(investigation_id):
+
+    with database_connection() as connection:
+
+        results = connection.execute(
+            """
+            SELECT id, investigation_id, event_type, message, created_at
+            FROM execution_traces
+            WHERE investigation_id = ?
+            ORDER BY id ASC
+            """,
+            (investigation_id,)
+        ).fetchall()
+
+        return [dict(row) for row in results]
